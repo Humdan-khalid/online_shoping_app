@@ -353,11 +353,7 @@ def test_search_product_successfully(client, session):
         "Winter Cream"
     }
 
-def test_create_order_but_product_not_found(session, client):
-    user: dict = {
-        "id": 1
-    }
-
+def test_create_order_but_user_not_found(session, client, seller):
     product = Products(
         name="Winter Cream",
         price=1900.0,
@@ -369,20 +365,16 @@ def test_create_order_but_product_not_found(session, client):
         seller_id=8
         )
 
-    session.add(product)
-    session.commit()
-    session.refresh(product)
-
     create_order = CreateOrder(
-        quantity=2
+        quantity=1
     )
 
     result = client.post(
-        "/buy-now"/{product.id}, 
+        f"/buy-now/{product.id}", 
         create_order,
-        user
+        headers={"Authorization": f"Bearer {seller}"}
         )
 
+    data = result.json()
     assert result.status_code == 401
-
-    
+    assert data["detail"] == "Unauthorized User!"
