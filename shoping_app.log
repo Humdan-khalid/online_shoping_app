@@ -31248,3 +31248,6 @@ sqlalchemy.exc.SQLAlchemyError: Database Error during admin login!
 2026-11-23 19:17:29,090 | ERROR | app.core.log_config | Password not found!
 2026-11-24 20:33:42,368 | WARNING | app.core.jwt_token | Invalid token!
 2026-11-24 20:34:19,584 | WARNING | app.core.log_config | Seller attempted to update a product that does not belong to them. | Product_id: 85 | seller_id: 30
+2026-11-27 01:50:49,573 | WARNING | app.core.jwt_token | Token has expired!
+2026-12-06 17:49:49,319 | INFO | app.core.log_config | User successfully login | user_id: 39.
+2026-12-06 17:51:06,037 | INFO | app.core.log_config | User try to find the product but product not found! product_id: 34

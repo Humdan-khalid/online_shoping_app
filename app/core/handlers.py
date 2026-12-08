@@ -29,3 +29,9 @@ def token_invalid_handler(request, exc):
         status_code=401,
         content={"detail":"Invalid token!"}
     )
+
+def seller_product_not_found_error_handler(request, exc):
+    return JSONResponse(
+        status_code=403,
+        content={"detail":"Seller Product not found!"}
+    )

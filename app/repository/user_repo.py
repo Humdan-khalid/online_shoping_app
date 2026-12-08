@@ -26,11 +26,9 @@ def new_user_save_in_database(user: CreateUser, session: Session):
     session.commit()
     session.refresh(user)
 
-def get_user_by_id(user_id: int, session: Session):
-    db_user = session.exec(
+def get_user_by_id(user_id: dict, session: Session):
+    return session.exec(
          select(Users).where(
-              Users.id == user_id
+              Users.id == user_id["id"]
          )
     ).first()
-
-    return db_user

@@ -14,5 +14,5 @@ class Orders(SQLModel, table = True):
     status: str = Field(nullable=False)
 
 class CreateOrder(BaseModel):
-    quantity: int = Field(ge=0)
+    quantity: int 
     status: str = Field(default="Confirmed")

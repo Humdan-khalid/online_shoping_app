@@ -1,7 +1,7 @@
 from app.services.product_service import create_new_product, update_product_attributes, deactivate_seller_product, find_seller_products, user_search_products, find_seller_product, create_product_order
 from sqlmodel import Session
 from fastapi import APIRouter, status, Depends, HTTPException
-from app.database_models.product_model import CreateProduct, ReadProduct, UpdateProduct
+from app.database_models.product_model import CreateProduct, ReadProducts, UpdateProduct, ReadProduct
 from app.database_config.database_connection import get_session
 from app.core.jwt_token import get_user_token
 from app.core import exceptions
@@ -15,16 +15,13 @@ def new_product(product: CreateProduct, session: Session=Depends(get_session), t
 
 @router.patch("/product/{product_id}", status_code=status.HTTP_200_OK)
 def update_product(product_id: int, product: UpdateProduct, seller: dict=Depends(get_user_token), session: Session=Depends(get_session)):
-    try:
         return update_product_attributes(product_id, product, seller, session)
 
-    except exceptions.SellerProductNotFound:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Product not found!")
-
-@router.delete("/product", status_code=status.HTTP_200_OK)
+@router.delete("/product/{product_id}", status_code=status.HTTP_200_OK)
 def product_delete(product_id: int, seller: dict=Depends(get_user_token), session: Session=Depends(get_session)):
     try:
         return deactivate_seller_product(product_id, seller, session)
+    
     except exceptions.ProductAlreadyDeactivate:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product already deleted!")
     
@@ -32,13 +29,13 @@ def product_delete(product_id: int, seller: dict=Depends(get_user_token), sessio
 def get_products(seller: dict = Depends(get_user_token), session: Session=Depends(get_session)):
     return find_seller_products(seller, session)
 
-@router.get("/search-product", status_code=status.HTTP_200_OK, response_model=list[ReadProduct])
+@router.get("/search-product", status_code=status.HTTP_200_OK, response_model=ReadProducts)
 def search_product(search: str, session: Session=Depends(get_session)):
     return user_search_products(search, session)
 
-@router.get("/seller_product", status_code=status.HTTP_200_OK)
+@router.get("/seller-product/{product_id}", status_code=status.HTTP_200_OK)
 def get_seller_product(product_id: int, seller: dict = Depends(get_user_token), session: Session = Depends(get_session)):
-    return find_seller_product(product_id, seller['id'], session)
+    return find_seller_product(product_id, seller, session)
 
 @router.post("/buy-now/{product_id}", status_code=status.HTTP_201_CREATED)
 def buy_now(product_id: int, create_order: CreateOrder, user: dict=Depends(get_user_token), session: Session=Depends(get_session)):

@@ -16,3 +16,4 @@ app.add_exception_handler(exceptions.TokenExpired, handlers.token_expired_handle
 app.add_exception_handler(exceptions.DatabaseError, handlers.database_error_handler)
 app.add_exception_handler(exceptions.ProductNotFound, handlers.product_not_found_error_handler)
 app.add_exception_handler(exceptions.InvalidToken, handlers.token_invalid_handler)
+app.add_exception_handler(exceptions.SellerProductNotFound, handlers.seller_product_not_found_error_handler)

@@ -42,3 +42,6 @@ class ReadProduct(BaseModel):
     brand: str
     description: str
     quantity: int
+
+class ReadProducts(BaseModel):
+    products: list[ReadProduct]

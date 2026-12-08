@@ -50,7 +50,7 @@ def client(session):
 def seller():
     seller_data = {
         "id": 1,
-        "email": "hamdan@gmail.com"
+        "email": "hamdankhalid663@gmail.com"
     }
 
     token = create_token(seller_data)
