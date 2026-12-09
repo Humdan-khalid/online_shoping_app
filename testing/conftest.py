@@ -55,3 +55,13 @@ def seller():
 
     token = create_token(seller_data)
     return token
+
+@pytest.fixture
+def user():
+    user_data = {
+        "id": 1,
+        "email": "hamdan@gmail.com"
+    }
+
+    token = create_token(user_data)
+    return token

@@ -47,9 +47,11 @@ def buy_now(product_id: int, create_order: CreateOrder, user: dict=Depends(get_u
     except exceptions.ProductOutOfStock:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product is out of stock!")
     
-    except exceptions.QuantityOrderError:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Your product quantity are too high")
+    except exceptions.RequestQuantityExceedsStock:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Requested quantity exceeds available stock!")
     
+    except exceptions.StockUpdateConfilct:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Stock availability changed. Please try again!")
+
     except exceptions.InvalidQuantity:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Invalid Quantity!")
-

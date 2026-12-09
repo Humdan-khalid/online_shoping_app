@@ -353,7 +353,7 @@ def test_search_product_successfully(client, session):
         "Winter Cream"
     }
 
-def test_create_order_but_user_not_found(session, client, seller):
+def test_create_order_fails_user_not_found(session, client, seller):
     product = Products(
         name="Winter Cream",
         price=1900.0,
@@ -378,3 +378,30 @@ def test_create_order_but_user_not_found(session, client, seller):
     data = result.json()
     assert result.status_code == 401
     assert data["detail"] == "Unauthorized User!"
+
+def test_create_order_fails_product_not_found(user, client, session):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    session.add(new_user)
+    session.commit()
+    session.refresh(new_user)
+
+    order = CreateOrder(
+        quantity=1
+    )
+
+    data = client.post("/buy-now/{34}",
+                        order,
+                        headers={"Authorization": f"Bearer {user}"})
+
+    result = data.json()
+
+    assert data.status_code == 404
+    assert result["detail"] == "product not found!"

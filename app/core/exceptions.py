@@ -34,7 +34,7 @@ class UnauthorizedSeller(Exception):
 class ProductNotFound(Exception):
     pass
 
-class QuantityOrderError(Exception):
+class StockUpdateConfilct(Exception):
     pass
 
 class ProductOutOfStock(Exception):
@@ -62,4 +62,7 @@ class DuplicateUserData(Exception):
     pass
 
 class DuplicateAdminData(Exception):
+    pass
+
+class RequestQuantityExceedsStock(Exception):
     pass

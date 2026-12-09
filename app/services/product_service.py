@@ -235,13 +235,13 @@ def create_product_order(product_id: int, create_order: CreateOrder,  user: dict
             logger.warning(f"User give the invalid product quantity {create_order.quantity}. | user_id: {user['id']} | product_id: {db_product.id}")
             raise exceptions.InvalidQuantity("Invalid quantity")
         
-        if db_product.quantity <= 0:
+        if db_product.quantity == 0:
             logger.warning(f"User found the product but product is out of stock! | product_id: {product_id} | user_id: {user['id']}")
             raise exceptions.ProductOutOfStock("Product is Out of stock!")
 
         if create_order.quantity > db_product.quantity:
-            logger.warning(f"User give the product quantity very high to the available stock | product_id: {product_id} | user_id: {user['id']} | quantity: {create_order.quantity} | Available stock: {db_product.quantity}")
-            raise exceptions.QuantityOrderError("Quantity Error!")
+            logger.warning(f"Requested quantity exceeds available stock! | product_id: {product_id} | user_id: {user['id']} | quantity: {create_order.quantity} | Available stock: {db_product.quantity}")
+            raise exceptions.RequestQuantityExceedsStock("Quantity Error!")
     
 
         new_stock = update_stock(product_id, create_order)
@@ -254,8 +254,8 @@ def create_product_order(product_id: int, create_order: CreateOrder,  user: dict
 
         if result.rowcount == 0:
             session.rollback()
-            raise exceptions.QuantityOrderError(
-                "Insufficient stock!"
+            raise exceptions.StockUpdateConfilct(
+                "Stock availability changed. Please try again!"
             )
 
         amount = db_product.price * create_order.quantity
