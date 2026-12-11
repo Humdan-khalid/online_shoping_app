@@ -8,7 +8,7 @@ class Admin(SQLModel, table=True):
     age: int = Field(nullable=False)
     city: str = Field(nullable=False)
     phone_number: str = Field(nullable=False, unique=True)
-    email: EmailStr = Field(nullable=False)
+    email: EmailStr = Field(nullable=False, unique=True)
     password: str = Field(nullable = False)
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
@@ -19,7 +19,6 @@ class CreateAdmin(BaseModel):
     phone_number: str = Field(min_length=11, max_length=11, regex=r"^03[0-9]{9}+$")
     email: EmailStr = Field(regex=r"^[a-z][a-z0-9]+@gmail\.com$")
     password: str = Field(min_length=12, max_length=30)
-
 
 class AdminLogin(BaseModel):
     email: EmailStr = Field(regex=r"^[a-z][a-z0-9]+@gmail\.com")

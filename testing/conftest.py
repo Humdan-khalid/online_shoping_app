@@ -65,3 +65,19 @@ def user():
 
     token = create_token(user_data)
     return token
+
+@pytest.fixture
+def admin(session):
+    admin1 = Admin(
+        name="Muhammad Bilal",
+        age=22,
+        city="Kolkata",
+        phone_number="03190286038",
+        email="hamdankhalid@gmail.com",
+        password="Bismillah2830!"
+    )
+    session.add(admin1)
+    session.commit()
+    session.refresh(admin1)
+
+    return admin1

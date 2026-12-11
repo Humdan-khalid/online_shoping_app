@@ -4,6 +4,8 @@ from app.database_models.product_model import Products
 from app.database_models.order_model import CreateOrder
 from app.database_models.user_model import Users
 from app.repository.seller_repo import seller_data_save_in_database
+from unittest.mock import patch
+from app.core import exceptions
 
 def test_create_new_product_successfully(client, seller, session):
     new_seller = Sellers(
@@ -353,29 +355,20 @@ def test_search_product_successfully(client, session):
         "Winter Cream"
     }
 
-def test_create_order_fails_user_not_found(session, client, seller):
-    product = Products(
-        name="Winter Cream",
-        price=1900.0,
-        colour="White",
-        brand="Cerave",
-        description="This cream is very good for skin.",
-        quantity=200,
-        weight="300gm",
-        seller_id=8
-        )
-
+def test_create_order_fails_user_not_found(client, user):
     create_order = CreateOrder(
         quantity=1
     )
 
     result = client.post(
-        f"/buy-now/{product.id}", 
-        create_order,
-        headers={"Authorization": f"Bearer {seller}"}
+        f"/buy-now/3", 
+        json=create_order.model_dump(mode="json"),
+        headers={"Authorization": f"Bearer {user}"}
         )
 
     data = result.json()
+
+    print("Dataa", data)
     assert result.status_code == 401
     assert data["detail"] == "Unauthorized User!"
 
@@ -397,11 +390,207 @@ def test_create_order_fails_product_not_found(user, client, session):
         quantity=1
     )
 
-    data = client.post("/buy-now/{34}",
-                        order,
+    data = client.post("/buy-now/34",
+                        json=order.model_dump(),
                         headers={"Authorization": f"Bearer {user}"})
 
     result = data.json()
 
     assert data.status_code == 404
-    assert result["detail"] == "product not found!"
+    assert result["detail"] == "Product not found!"
+
+def test_create_order_fails_invalid_quantity(client, session, user):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    new_product = Products(
+        name="Winter Cream",
+        price=1900.0,
+        colour="White",
+        brand="Cerave",
+        description="This cream is very good for skin.",
+        quantity=500,
+        weight="300gm",
+        seller_id=8
+    )
+
+    session.add_all([new_user, new_product])
+    session.commit()
+    session.refresh(new_user)
+    session.refresh(new_product)
+
+    new_order = CreateOrder(
+        quantity=0
+    )
+
+    response = client.post(f"/buy-now/{new_product.id}",
+                           json=new_order.model_dump(),
+                           headers={"Authorization": f"Bearer {user}"})
+
+    message = response.json()
+
+    assert response.status_code == 409
+    assert message["detail"] == "Invalid Quantity!"
+
+def test_create_order_fails_db_quantity0(client, session, user):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    new_product = Products(
+        name="Winter Cream",
+        price=1900.0,
+        colour="White",
+        brand="Cerave",
+        description="This cream is very good for skin.",
+        quantity=0,
+        weight="300gm",
+        seller_id=8
+    )
+
+    session.add_all([new_user, new_product])
+    session.commit()
+    session.refresh(new_user)
+    session.refresh(new_product)
+
+    new_order = CreateOrder(
+        quantity=2
+    )
+
+    response = client.post(f"/buy-now/{new_product.id}",
+                           json=new_order.model_dump(),
+                           headers={"Authorization": f"Bearer {user}"})
+
+    message = response.json()
+    assert response.status_code == 409
+    assert message["detail"] == "Product is out of stock!"
+
+def test_create_order_fails_when_requested_quantity_exceeds_available_stock(client, session, user):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    new_product = Products(
+        name="Winter Cream",
+        price=1900.0,
+        colour="White",
+        brand="Cerave",
+        description="This cream is very good for skin.",
+        quantity=10,
+        weight="300gm",
+        seller_id=8
+    )
+
+    session.add_all([new_user, new_product])
+    session.commit()
+    session.refresh(new_user)
+    session.refresh(new_product)
+
+    new_order = CreateOrder(
+        quantity=15
+    )
+
+    response = client.post(f"/buy-now/{new_product.id}",
+                           json=new_order.model_dump(),
+                           headers={"Authorization": f"Bearer {user}"})
+
+    message = response.json()
+    assert response.status_code == 409
+    assert message["detail"] == "Requested quantity exceeds available stock!"
+
+def test_create_order_successfully(client, session, user):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    new_product = Products(
+        name="Winter Cream",
+        price=1900.0,
+        colour="White",
+        brand="Cerave",
+        description="This cream is very good for skin.",
+        quantity=10,
+        weight="300gm",
+        seller_id=8
+    )
+
+    session.add_all([new_user, new_product])
+    session.commit()
+    session.refresh(new_user)
+    session.refresh(new_product)
+
+    new_order = CreateOrder(
+        quantity=5
+    )
+
+    response = client.post(f"/buy-now/{new_product.id}",
+                           json=new_order.model_dump(),
+                           headers={"Authorization": f"Bearer {user}"})
+
+    message = response.json()
+    assert response.status_code == 201
+    assert message["message"] == "your order submited successfully"
+
+def test_create_order_fails_when_stock_update_conflict(client, session, user):
+    new_user = Users(
+        name="Hamdan",
+        age=22,
+        city="Karachi",
+        phone_number="03192930393",
+        email="hamdan@gmail.com",
+        password="Bismillah2830"
+    )
+
+    new_product = Products(
+        name="Winter Cream",
+        price=1900.0,
+        colour="White",
+        brand="Cerave",
+        description="This cream is very good for skin.",
+        quantity=10,
+        weight="300gm",
+        seller_id=8
+    )
+
+    session.add_all([new_user, new_product])
+    session.commit()
+    session.refresh(new_user)
+    session.refresh(new_product)
+
+    new_order = CreateOrder(
+        quantity=5
+    )
+
+    with patch("app.api.product_api.create_product_order",
+               side_effect=exceptions.StockUpdateConflict):
+
+
+        response = client.post(f"/buy-now/{new_product.id}",
+                           json=new_order.model_dump(),
+                           headers={"Authorization": f"Bearer {user}"})
+
+    message = response.json()
+    
+    assert response.status_code == 409
+    assert message["detail"] == "Stock availability changed. Please try again!"

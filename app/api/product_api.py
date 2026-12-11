@@ -40,17 +40,17 @@ def get_seller_product(product_id: int, seller: dict = Depends(get_user_token), 
 @router.post("/buy-now/{product_id}", status_code=status.HTTP_201_CREATED)
 def buy_now(product_id: int, create_order: CreateOrder, user: dict=Depends(get_user_token), session: Session=Depends(get_session)):
     try:
-        return create_product_order(product_id, create_order, user['id'], session)
+        return create_product_order(product_id, create_order, user, session)
     except exceptions.UserNotFound:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized User!")
     
     except exceptions.ProductOutOfStock:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product is out of stock!")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product is out of stock!")
     
     except exceptions.RequestQuantityExceedsStock:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Requested quantity exceeds available stock!")
     
-    except exceptions.StockUpdateConfilct:
+    except exceptions.StockUpdateConflict:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Stock availability changed. Please try again!")
 
     except exceptions.InvalidQuantity:

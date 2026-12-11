@@ -34,7 +34,7 @@ class UnauthorizedSeller(Exception):
 class ProductNotFound(Exception):
     pass
 
-class StockUpdateConfilct(Exception):
+class StockUpdateConflict(Exception):
     pass
 
 class ProductOutOfStock(Exception):

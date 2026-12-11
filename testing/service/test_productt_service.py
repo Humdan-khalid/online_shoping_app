@@ -1048,47 +1048,8 @@ def test_create_order_fails_when_order_quantity_exceeds_available_stock(session)
         quantity=101
     )
 
-    with pytest.raises(exceptions.QuantityOrderError):
+    with pytest.raises(exceptions.RequestQuantityExceedsStock):
         create_product_order(product.id, product_order, user, session)
-
-def test_create_order_fails_when_user_quantity_is_invalid(session):
-    new_user = Users(
-        name="Hamdan",
-        age=21,
-        city="Islamabad",
-        phone_number="03190286038",
-        email="hamdan@gmail.com",
-        password="Bismillah2830"
-    )
-
-    product = Products(
-        name="Winter Cream",
-        price=1900.0,
-        colour="White",
-        brand="Cerave",
-        description="This cream is very good for skin.",
-        quantity=200,
-        weight="300gm",
-        seller_id=8
-        )
-
-    session.add_all([new_user, product])
-    session.commit()
-    session.refresh(new_user)
-    session.refresh(product)
-
-    user: dict = {
-        "id": 1,
-        "email": "hamdan@gmail.com",
-    }
-
-    product_order= CreateOrder(
-        quantity=-4
-    )
-
-    with pytest.raises(exceptions.InvalidQuantity):
-        create_product_order(product.id, product_order, user, session)
-
 
 def test_create_order_fails_when_user_quantity_is_invalid(session):
     new_user = Users(
@@ -1170,7 +1131,7 @@ def test_create_order_successfully(session):
 
 from unittest.mock import Mock, patch
 
-def test_create_order_insufficient_stock(session):
+def test_create_order_fails_row_count0(session):
     new_user = Users(
         name="Hamdan",
         age=21,
@@ -1210,7 +1171,7 @@ def test_create_order_insufficient_stock(session):
 
     with patch.object(session, "execute", return_value=fake_result):
 
-        with pytest.raises(exceptions.QuantityOrderError) as error:
+        with pytest.raises(exceptions.StockUpdateConflict) as error:
 
             create_product_order(
                 product_id=1,
@@ -1219,4 +1180,4 @@ def test_create_order_insufficient_stock(session):
                 session=session
             )
 
-    assert str(error.value) == "Insufficient stock!"
+    assert str(error.value) == "Stock availability changed. Please try again!"

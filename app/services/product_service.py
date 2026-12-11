@@ -254,7 +254,7 @@ def create_product_order(product_id: int, create_order: CreateOrder,  user: dict
 
         if result.rowcount == 0:
             session.rollback()
-            raise exceptions.StockUpdateConfilct(
+            raise exceptions.StockUpdateConflict(
                 "Stock availability changed. Please try again!"
             )
 

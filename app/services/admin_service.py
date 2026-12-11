@@ -8,13 +8,13 @@ from app.core.jwt_token import create_token
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 def create_admin_account(admin: CreateAdmin, session: Session):
-    db_admin = get_admin_in_database_by_email(admin.email, session)
-
-    if db_admin:
-        logging.warning(f"Admin account already exist with this email | {admin.email}")
-        raise exceptions.AdminAlreadyExist("Admin already exist in database.")
-
     try:
+        db_admin = get_admin_in_database_by_email(admin.email, session)
+
+        if db_admin:
+            logging.warning(f"Admin account already exist with this email | {admin.email}")
+            raise exceptions.AdminAlreadyExist("Admin already exist in database.")
+
         new_admin = Admin(
             name= admin.name,
             age=admin.age,
@@ -22,7 +22,7 @@ def create_admin_account(admin: CreateAdmin, session: Session):
             phone_number=admin.phone_number,
             email=admin.email,
             password=create_hash_password(admin.password)
-        )
+            )
 
         session.add(new_admin)
         session.commit()
